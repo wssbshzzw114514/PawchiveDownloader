@@ -61,6 +61,12 @@ jobs:
       - name: Initialize Android project
         run: pnpm tauri android init --ci
 
+      - name: Regenerate mobile icons from the app icon (same paw icon as the exe)
+        # tauri icon regenerates every platform icon from src-tauri/icons/icon.png
+        # (the 512x512 paw image also used for the Windows icon.ico), writing the
+        # Android mipmap launcher icons into the freshly initialised project.
+        run: pnpm tauri icon src-tauri/icons/icon.png
+
       - name: Build APK
         run: pnpm tauri android build --apk --target aarch64
 
