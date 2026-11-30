@@ -252,6 +252,7 @@ pub fn notify(app: &AppHandle, title: &str, body: &str) {
 
 pub fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        #[cfg(desktop)]
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
@@ -293,6 +294,9 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
         .item(&MenuItemBuilder::with_id("quit", w.quit).build(app)?)
         .build()
 }
+
+#[cfg(mobile)]
+pub fn refresh_tray_menu(_app: &AppHandle) {}
 
 #[cfg(desktop)]
 pub fn refresh_tray_menu(app: &AppHandle) {
