@@ -63,9 +63,25 @@ jobs:
       - name: Build APK
         run: pnpm tauri android build --apk --target aarch64
 
+      - name: Sign APK with a debug key
+        run: |
+          KEYSTORE="$RUNNER_TEMP/pawchive-debug.jks"
+          keytool -genkeypair -v -keystore "$KEYSTORE" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+          BUILD_TOOLS=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          OUT=src-tauri/gen/android/app/build/outputs/apk/pawchive-downloader-arm64.apk
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$OUT.aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" \
+            --ks-pass pass:android --key-pass pass:android \
+            --out "$OUT" "$OUT.aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$OUT"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: pawchive-android-arm64
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/pawchive-downloader-arm64.apk
           if-no-files-found: error
