@@ -44,38 +44,51 @@ pub fn run() {
         #[cfg(windows)]
         std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", dir.join("webview"));
     }
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+    let mut builder = tauri::Builder::default();
+
+    // Tray, single instance, window state and autostart are desktop-only.
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             app::show_main(app);
             let links = app::links_in_args(&argv[1.min(argv.len())..]);
             if !links.is_empty() {
                 app::emit(app, "open-links", &links.join("\n"));
             }
-        }))
-        .plugin(
+        }));
+        builder = builder.plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(
                     tauri_plugin_window_state::StateFlags::all()
                         & !tauri_plugin_window_state::StateFlags::VISIBLE,
                 )
                 .build(),
-        )
+        );
+    }
+
+    builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::init(
+        .plugin(tauri_plugin_notification::init());
+
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
-        ))
-        // The Library's images and videos (see gallery.rs).
-        .register_asynchronous_uri_scheme_protocol("pdl-media", |ctx, request, responder| {
-            let app = ctx.app_handle().clone();
-            tauri::async_runtime::spawn(async move {
-                responder.respond(app::media_response(&app, &request).await);
-            });
-        })
-        .setup(move |app| {
+        ));
+    }
+
+    // The Library's images and videos (see gallery.rs).
+    builder = builder.register_asynchronous_uri_scheme_protocol("pdl-media", |ctx, request, responder| {
+        let app = ctx.app_handle().clone();
+        tauri::async_runtime::spawn(async move {
+            responder.respond(app::media_response(&app, &request).await);
+        });
+    });
+
+    builder = builder.setup(move |app| {
             let handle = app.handle().clone();
             let (data_dir, log_dir) = match &portable {
                 Some(dir) => (dir.clone(), dir.join("logs")),
@@ -145,27 +158,36 @@ pub fn run() {
                 let core = Arc::clone(&core);
                 tauri::async_runtime::spawn(async move { core.start() });
             }
+            #[cfg(desktop)]
             app::build_tray(&handle, &core)?;
             app::spawn_live_updates(handle.clone(), Arc::clone(&core));
             app::spawn_clipboard_watch(handle.clone(), Arc::clone(&core));
-            let start_hidden = minimized_arg || core.settings().start_minimized;
-            if !start_hidden {
-                // The interface shows the window after its first paint; this
-                // is the fallback should that never happen.
-                let h = handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(std::time::Duration::from_secs(4)).await;
-                    if let Some(w) = h.get_webview_window("main") {
-                        if !w.is_visible().unwrap_or(true) {
-                            app::show_main(&h);
+            #[cfg(desktop)]
+            {
+                let start_hidden = minimized_arg || core.settings().start_minimized;
+                if !start_hidden {
+                    // The interface shows the window after its first paint; this
+                    // is the fallback should that never happen.
+                    let h = handle.clone();
+                    tauri::async_runtime::spawn(async move {
+                        tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+                        if let Some(w) = h.get_webview_window("main") {
+                            if !w.is_visible().unwrap_or(true) {
+                                app::show_main(&h);
+                            }
                         }
-                    }
-                });
+                    });
+                }
             }
             Ok(())
-        })
-        .on_window_event(app::on_window_event)
-        .invoke_handler(tauri::generate_handler![
+        });
+
+    #[cfg(desktop)]
+    {
+        builder = builder.on_window_event(app::on_window_event);
+    }
+
+    builder = builder.invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::get_settings,
             commands::update_settings,
@@ -239,7 +261,9 @@ pub fn run() {
             commands::ack_crash,
             ui_ready,
             quit_app,
-        ])
+        ]);
+
+    builder
         .build(tauri::generate_context!())
         .expect("error while building the app")
         .run(|app, event| {

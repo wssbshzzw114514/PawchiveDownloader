@@ -6,10 +6,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::Serialize;
+#[cfg(desktop)]
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
+#[cfg(desktop)]
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+#[cfg(desktop)]
 use tauri::window::{ProgressBarState, ProgressBarStatus};
-use tauri::{AppHandle, Emitter, Manager, Runtime, WindowEvent};
+#[cfg(desktop)]
+use tauri::{Runtime, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager};
+#[cfg(desktop)]
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_notification::NotificationExt;
 
@@ -18,7 +24,9 @@ use crate::jobs::engine::Hooks;
 use crate::jobs::model::{Job, JobStatus};
 use crate::store::records::HistoryEntry;
 
+#[cfg(desktop)]
 pub const TRAY_ID: &str = "main";
+#[cfg(desktop)]
 static TRAY_HINT_SHOWN: AtomicBool = AtomicBool::new(false);
 static QUITTING: AtomicBool = AtomicBool::new(false);
 
@@ -250,6 +258,7 @@ pub fn show_main(app: &AppHandle) {
     }
 }
 
+#[cfg(desktop)]
 pub fn set_autostart(app: &AppHandle, on: bool) {
     let launcher = app.autolaunch();
     let _ = if on {
@@ -259,6 +268,9 @@ pub fn set_autostart(app: &AppHandle, on: bool) {
     };
 }
 
+#[cfg(mobile)]
+pub fn set_autostart(_app: &AppHandle, _on: bool) {}
+
 pub fn quit(app: &AppHandle) {
     QUITTING.store(true, Ordering::Relaxed);
     if let Some(core) = app.try_state::<Arc<Core>>() {
@@ -267,6 +279,7 @@ pub fn quit(app: &AppHandle) {
     app.exit(0);
 }
 
+#[cfg(desktop)]
 fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R>> {
     let w = words(lang);
     MenuBuilder::new(app)
@@ -281,6 +294,7 @@ fn tray_menu<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
         .build()
 }
 
+#[cfg(desktop)]
 pub fn refresh_tray_menu(app: &AppHandle) {
     let Some(core) = app.try_state::<Arc<Core>>() else {
         return;
@@ -290,6 +304,7 @@ pub fn refresh_tray_menu(app: &AppHandle) {
     }
 }
 
+#[cfg(desktop)]
 pub fn build_tray(app: &AppHandle, core: &Arc<Core>) -> tauri::Result<()> {
     let menu = tray_menu(app, &language(core))?;
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
@@ -339,6 +354,7 @@ pub fn build_tray(app: &AppHandle, core: &Arc<Core>) -> tauri::Result<()> {
 }
 
 /// Keeps the window open in the tray when the user closes it, if asked to.
+#[cfg(desktop)]
 pub fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
     if let WindowEvent::CloseRequested { api, .. } = event {
         if QUITTING.load(Ordering::Relaxed) {
@@ -475,6 +491,7 @@ pub fn spawn_live_updates(app: AppHandle, core: Arc<Core>) {
                 speed += j.speed;
             }
             emit(&app, "jobs", &jobs);
+            #[cfg(desktop)]
             if let Some(tray) = app.tray_by_id(TRAY_ID) {
                 let tip = if running > 0 {
                     format!(
@@ -491,6 +508,7 @@ pub fn spawn_live_updates(app: AppHandle, core: Arc<Core>) {
                 };
                 let _ = tray.set_tooltip(Some(tip));
             }
+            #[cfg(desktop)]
             if let Some(window) = app.get_webview_window("main") {
                 let state = if running > 0 && total > 0.0 {
                     ProgressBarState {
