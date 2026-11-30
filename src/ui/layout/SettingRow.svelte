@@ -57,4 +57,26 @@
     display: grid;
     gap: 10px;
   }
+
+  /* On phones a label beside a fixed-width control squeezes the text
+     column to zero width. Stack them instead. */
+  @media (max-width: 720px) {
+    .row:not(.stacked) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .text {
+      flex: none;
+      width: 100%;
+    }
+    .description {
+      max-width: none;
+    }
+    .control {
+      width: 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+  }
 </style>

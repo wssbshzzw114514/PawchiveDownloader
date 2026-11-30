@@ -113,4 +113,13 @@
   button.selected {
     color: var(--text);
   }
+  @media (max-width: 720px) {
+    .segmented {
+      width: 100%;
+      min-width: 0;
+    }
+    button {
+      padding: 0 6px;
+    }
+  }
 </style>

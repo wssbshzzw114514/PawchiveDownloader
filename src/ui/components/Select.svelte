@@ -72,4 +72,16 @@
     pointer-events: none;
     color: var(--text-faint);
   }
+  @media (max-width: 720px) {
+    .select {
+      display: flex;
+      width: 100%;
+    }
+    select {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+    }
+  }
 </style>

@@ -650,4 +650,13 @@
     max-height: 60vh;
     overflow-y: auto;
   }
+
+  @media (max-width: 720px) {
+    .intro {
+      flex-wrap: wrap;
+    }
+    .head-actions {
+      flex: 1 1 100%;
+    }
+  }
 </style>

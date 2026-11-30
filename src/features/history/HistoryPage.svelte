@@ -481,4 +481,17 @@
     justify-content: center;
     margin-top: 16px;
   }
+
+  @media (max-width: 720px) {
+    .toolbar {
+      flex-wrap: wrap;
+    }
+    .toolbar > :global(.field) {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .toolbar > :global(.segmented) {
+      width: 100%;
+    }
+  }
 </style>

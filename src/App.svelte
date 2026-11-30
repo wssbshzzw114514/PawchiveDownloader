@@ -590,4 +590,86 @@
     font-weight: 600;
     box-shadow: var(--shadow-lg);
   }
+
+  /* ------------------------------------------------------------------ *
+   * Narrow screens (phone): the desktop side rail is replaced by a
+   * horizontally scrollable tab strip so the content can use the full
+   * width. The desktop layout above is untouched.
+   * ------------------------------------------------------------------ */
+  @media (max-width: 720px) {
+    .layout,
+    .layout.collapsed {
+      display: flex;
+      flex-direction: column;
+    }
+    nav,
+    .collapsed nav {
+      order: -1;
+      flex: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+    .brand,
+    .nav-foot {
+      display: none;
+    }
+    ul {
+      display: contents;
+    }
+    li {
+      flex: none;
+    }
+    a,
+    .collapsed a {
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 12px;
+      justify-content: center;
+      text-align: center;
+    }
+    a .label {
+      display: block;
+      font-size: var(--fs-xs);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    a.active::before {
+      display: none;
+    }
+    a.active {
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .badge,
+    .collapsed .badge {
+      position: static;
+      margin: 0;
+      width: auto;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 10px;
+      line-height: 16px;
+      box-shadow: none;
+    }
+    .collapsed .badge :global(.icon) {
+      display: block;
+    }
+    main {
+      padding: 16px 14px 40px;
+    }
+    main.flush {
+      padding-bottom: 0;
+    }
+  }
 </style>

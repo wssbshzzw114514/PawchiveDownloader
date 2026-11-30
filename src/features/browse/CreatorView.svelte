@@ -568,4 +568,13 @@
     font-size: var(--fs-xs);
     margin-top: -8px;
   }
+
+  @media (max-width: 720px) {
+    .hero-row {
+      flex-wrap: wrap;
+    }
+    .hero-actions {
+      flex: 1 1 100%;
+    }
+  }
 </style>

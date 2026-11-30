@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - mobile/android
+      - custom
 
 permissions:
   contents: read

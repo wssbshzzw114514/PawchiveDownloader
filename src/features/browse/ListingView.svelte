@@ -214,4 +214,11 @@
     display: flex;
     justify-content: center;
   }
+
+  @media (max-width: 720px) {
+    form {
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+  }
 </style>

@@ -1165,4 +1165,41 @@
     border: 1px solid var(--border-strong);
     border-bottom-width: 2px;
   }
+
+  @media (max-width: 720px) {
+    .find {
+      max-width: none;
+    }
+    .clock {
+      flex-wrap: wrap;
+    }
+    .clock :global(.field) {
+      width: auto;
+      flex: 1;
+      min-width: 0;
+    }
+    .folder-row,
+    .proxy {
+      flex-wrap: wrap;
+      max-width: none;
+      width: 100%;
+    }
+    .path,
+    .ua {
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+    .accents {
+      flex-wrap: wrap;
+    }
+    .themes {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    }
+    .note {
+      flex-wrap: wrap;
+    }
+    .keys {
+      flex-wrap: wrap;
+    }
+  }
 </style>

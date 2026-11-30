@@ -751,4 +751,18 @@
     align-items: center;
     font-size: var(--fs-xs);
   }
+
+  @media (max-width: 720px) {
+    /* Keep the URL field usable: give it its own row above the buttons. */
+    .linkbar {
+      flex-wrap: wrap;
+    }
+    .linkbar input {
+      flex: 1 1 100%;
+      order: -1;
+    }
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>
