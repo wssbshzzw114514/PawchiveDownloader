@@ -1202,6 +1202,72 @@ async fn runs_the_when_done_action_after_the_queue_empties() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn waits_with_the_when_done_action_for_downloads_queued_meanwhile() {
+    use pawchive_downloader_lib::power::WhenDone;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let env = env().await;
+    let a = Fixture::new("a.png", 300, 92);
+    let b = Fixture::new("b.png", 300, 93);
+    env.mount_creator(vec![post("511", "One", &[&a]), post("512", "Two", &[&b])])
+        .await;
+    env.serve(&a).await;
+    // The second download is slow: it is still running when the countdown
+    // of the first would have ended.
+    Mock::given(method("GET"))
+        .and(path(b.data_path()))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_bytes(b.bytes.clone())
+                .set_delay(Duration::from_millis(1200)),
+        )
+        .mount(&env.server)
+        .await;
+    let quit = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&quit);
+    env.core
+        .set_on_quit(Arc::new(move || flag.store(true, Ordering::SeqCst)));
+    env.core.set_when_done(WhenDone::Quit);
+    let first = env.core.engine.create(refs_request("511", no_text()));
+    assert_eq!(env.wait(&first).await.status, JobStatus::Done);
+    // The countdown runs: another download is queued, as the watchlist or
+    // the browser would.
+    for _ in 0..100 {
+        if env.core.queue_status().action_at.is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    assert!(
+        env.core.queue_status().action_at.is_some(),
+        "countdown started"
+    );
+    let second = env.core.engine.create(refs_request("512", no_text()));
+    // Long past the countdown, the app is still running and downloading.
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    assert!(
+        !quit.load(Ordering::SeqCst),
+        "quit in the middle of a download"
+    );
+    assert_eq!(
+        env.core.queue_status().when_done,
+        WhenDone::Quit,
+        "still chosen"
+    );
+    // Once that one is done too, the action runs.
+    assert_eq!(env.wait(&second).await.status, JobStatus::Done);
+    for _ in 0..300 {
+        if quit.load(Ordering::SeqCst) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        quit.load(Ordering::SeqCst),
+        "the app was asked to quit at the end"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn finds_and_restores_deleted_files() {
     use pawchive_downloader_lib::library;
     let env = env().await;
@@ -1789,4 +1855,87 @@ async fn a_paired_browser_extension_can_queue_downloads() {
         .await
         .unwrap();
     assert_eq!(after.status(), 401, "the old token no longer works");
+}
+
+/// Issue 27, end to end through the engine against the real Mega: the
+/// shared folder's file from the report (5.88 MB, named by its handle and
+/// still encrypted in 2.1.1) is saved under its real name, decrypted and
+/// checked. Run by hand: cargo test --test engine live_ -- --ignored
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
+async fn live_downloads_a_mega_file_from_a_shared_folder() {
+    use pawchive_downloader_lib::jobs::model::SelectedPost;
+    use pawchive_downloader_lib::pawchive::links::file_host_links;
+    use pawchive_downloader_lib::pawchive::types::Post;
+    let env = env().await;
+    env.core.settings.write().download_outside_links = true;
+    // As the post writes it; the link points at the one file of the folder.
+    let html = r#"<p><a href="https://mega.nz/folder/KotgSDaY#9ELgROMHalKV81hwrtjixg/file/CxclUJwQ">mega</a></p>"#;
+    let post = Post {
+        id: "173259465".into(),
+        service: "patreon".into(),
+        creator_id: "11521197".into(),
+        title: "Issue 27".into(),
+        content_html: html.into(),
+        published: None,
+        added: None,
+        edited: None,
+        tags: vec![],
+        files: vec![],
+        url: "https://pawchive.pw/patreon/user/11521197/post/173259465".into(),
+        next_id: None,
+        prev_id: None,
+        incomplete: false,
+        links: file_host_links(html),
+        passwords: vec![],
+    };
+    let id = env.core.engine.create(JobRequest::Posts {
+        title: None,
+        creator: None,
+        posts: vec![SelectedPost {
+            post,
+            file_indexes: None,
+        }],
+        options: no_text(),
+    });
+    let mut job = None;
+    for _ in 0..1200 {
+        let j = env
+            .core
+            .engine
+            .summaries()
+            .into_iter()
+            .find(|j| j.id == id)
+            .unwrap();
+        if j.status.finished() {
+            job = Some(j);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+    let job = job.expect("finished within five minutes");
+    assert_eq!(
+        job.status,
+        JobStatus::Done,
+        "{:?}",
+        env.core.engine.items(&id)
+    );
+    let saved = files_under(&env.out());
+    println!("{saved:#?}");
+    let png = saved
+        .iter()
+        .find(|p| p.to_string_lossy().ends_with(".png"))
+        .unwrap_or_else(|| panic!("{saved:?}"));
+    assert!(png.to_string_lossy().contains("仆人服装设计"));
+    let bytes = std::fs::read(png).unwrap();
+    assert_eq!(bytes.len(), 6_167_985);
+    assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+    // Nothing left behind: no encrypted part, no half-decrypted file.
+    assert!(saved
+        .iter()
+        .all(|p| !p.to_string_lossy().ends_with(".part")));
+    // To look at the picture: KEEP_MEGA_FILE=<path>.
+    if let Ok(keep) = std::env::var("KEEP_MEGA_FILE") {
+        std::fs::copy(png, keep).unwrap();
+    }
 }

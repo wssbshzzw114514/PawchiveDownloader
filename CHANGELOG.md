@@ -6,6 +6,69 @@ All notable changes to Pawchive Downloader. The format follows
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-01
+
+Mega folders download real, working files under their real names and every
+Mega file is checked (issue #27), "sleep or shut down when done" waits for
+downloads queued in the meantime, and archives from Japanese Windows unpack
+with their real names.
+
+### Changed
+
+- **The update check only announces published releases**, so it never
+  points to a version that cannot be had yet.
+- Updated components: Tauri 2.12.7, Svelte 5.59.2, Vite 8.4.0 and others.
+
+### Fixed
+
+- **Mega folders download real, working files**
+  ([#27](https://github.com/VoxDroid/PawchiveDownloader/issues/27)): a Mega
+  folder shared inside other shared folders gives each file one key per
+  share, and the app took the first instead of the one the link opens. Its
+  files were saved under their Mega handle (`CxclUJwQ`), without an
+  extension and still encrypted. The key is now the one the file's name
+  decrypts with, so it can never be taken by mistake.
+- **Every Mega file is checked**: the decrypted file is compared with the
+  check Mega keeps in its key (its MAC), so a damaged download is fetched
+  again instead of being kept, and a link whose key does not open its files
+  stops with that reason instead of saving noise.
+- **A Mega file cut short while decrypting is not damaged**: files were
+  decrypted in place, so a decryption interrupted by closing the app was
+  done a second time over the half that was already decrypted. They are now
+  decrypted into a new file, and the download stays as it was until that
+  file is complete and checked.
+- **Mega links with the key written after them work**: posts often give the
+  key apart (`mega.nz/file/ID #KEY`, or "Key: KEY" next to the link). It is
+  now joined to the link, also for posts the browser extension sends.
+- **Several links of one host in a post get a folder each** (`Links/Mega/1`,
+  `Links/Mega/2`): two shares with a file of the same name wrote into one
+  file, at the same time when they downloaded side by side.
+- **Two files of one shared folder with the same name are both kept**: the
+  second is numbered instead of replacing the first.
+- **Dropbox folders are named after the folder** (`Process Videos.zip`)
+  instead of the id their link ends in.
+- **Mega's transfer limit says so**: when Mega's free transfer quota is used
+  up the download says it goes on when the quota resets, instead of
+  "HTTP 509".
+- The log names each outside link's files and host, so a report shows what
+  was downloaded from where.
+- **Sleep or shut down after the downloads waits for new ones**: downloads
+  queued during the minute before the computer slept or shut down (by hand,
+  by the watchlist or from the browser) were cut off by it. The countdown now
+  waits for them and starts again when they are done, with the action still
+  chosen.
+- **Japanese file names in archives**: ZIP archives made on Japanese Windows
+  store names in Shift-JIS without saying so, and they were unpacked under
+  garbled names (`âCâëâXâg`). They now keep their real names.
+- **Archives with names Windows cannot hold unpack**: a name such as `a:b`
+  or `CON` made the whole archive fail; such names are now cleaned like any
+  other file name.
+- **The size limit of unpacking counts real bytes**: it trusted the sizes an
+  archive declares, which a crafted archive can understate to fill the disk.
+- **MediaFire files keep their names**: they were saved with `+` for every
+  space (`C.+Valley+1.1.zip`); the name MediaFire gives with the file is now
+  used, as for Dropbox folders.
+
 ## [2.1.1] - 2026-11-25
 
 Security and reliability fixes from a full audit: the browser bridge can no
@@ -407,7 +470,8 @@ The first version of the desktop app, a private test build.
   and component tests, Playwright interface tests; CI on Windows, macOS and
   Linux.
 
-[Unreleased]: https://github.com/VoxDroid/PawchiveDownloader/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/VoxDroid/PawchiveDownloader/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/VoxDroid/PawchiveDownloader/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/VoxDroid/PawchiveDownloader/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/VoxDroid/PawchiveDownloader/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/VoxDroid/PawchiveDownloader/compare/v1.1.1...v2.0.0
