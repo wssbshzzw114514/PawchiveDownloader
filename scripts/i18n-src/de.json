@@ -205,7 +205,7 @@
   "help.post.title": "Einen Beitrag herunterladen",
   "help.post.body": "Ein Beitrag zeigt alle Dateien mit Vorschaubild. Klicke Dateien zum Auswählen an, Umschalt+Klick wählt einen Bereich, und die Typ-Chips filtern. Dateien, die du schon hast, sind als gespeichert markiert.\nDer Reiter Text zeigt die Beschreibung des Beitrags. Mit Beitragstext speichern liegt sie als content.txt neben den Dateien.",
   "help.creator.title": "Einen Creator herunterladen",
-  "help.creator.body": "Eine Creator-Seite lädt die Beiträge in Schritten von 50. Durchsuche die Beiträge auf der Seite, begrenze sie nach Datum oder filtere geladene Beiträge nach Titel und Dateityp.\nOhne Auswahl scannt Alle herunterladen den ganzen Creator im Hintergrund und beginnt schon während des Scans mit dem Herunterladen. Wähle Beiträge aus, um nur diese zu laden.",
+  "help.creator.body": "Eine Creator-Seite lädt alle Beiträge automatisch, in Schritten von 50. Durchsuche die Beiträge auf der Seite, begrenze sie nach Datum oder filtere geladene Beiträge nach Titel und Dateityp.\nOhne Auswahl scannt Alle herunterladen den ganzen Creator im Hintergrund und beginnt schon während des Scans mit dem Herunterladen. Wähle Beiträge aus, um nur diese zu laden.",
   "help.batch.title": "Stapel-Warteschlange und Link-Import",
   "help.batch.body": "Stapel (Strg+Umschalt+B) nimmt beliebig viele Links: einfügen, eine Textdatei importieren oder auf das Fenster ziehen. Jeder Creator-Link wird ein Download dieses Creators; Beiträge desselben Creators werden zu einem Download zusammengefasst.",
   "help.formats.title": "Einzelne Dateien, ZIP und Vorschaubilder",

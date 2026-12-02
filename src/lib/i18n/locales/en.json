@@ -610,7 +610,7 @@
   "help.post.title": "Downloading a post",
   "help.post.body": "A post shows every file with a thumbnail. Click files to select them, Shift+Click to select a range, and use the type chips to filter. Files you already have are marked Saved.\nThe Text tab shows the post's description. Save post text stores it next to the files as content.txt.",
   "help.creator.title": "Downloading a creator",
-  "help.creator.body": "A creator page loads their posts 50 at a time. Search their posts on the site, limit them by date, or filter loaded posts by title and file type.\nWith nothing selected, Download all scans the whole creator in the background and starts downloading while it is still scanning. Select posts to download only those.",
+  "help.creator.body": "A creator page loads all their posts automatically, 50 at a time. Search their posts on the site, limit them by date, or filter loaded posts by title and file type.\nWith nothing selected, Download all scans the whole creator in the background and starts downloading while it is still scanning. Select posts to download only those.",
   "help.batch.title": "Batch queue and URL import",
   "help.batch.body": "Batch (Ctrl+Shift+B) takes any number of links: paste them, import a text file, or drag them onto the window. Every creator link becomes a download of that creator; posts from the same creator are grouped into one download.",
   "help.formats.title": "Separate files, ZIP and thumbnails",
