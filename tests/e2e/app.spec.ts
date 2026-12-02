@@ -41,7 +41,7 @@ test('every page opens from the sidebar', async ({ page }) => {
 test('a creator can be browsed, filtered and queued', async ({ page }) => {
   await openLink(page, CREATOR);
   await expect(page.getByRole('heading', { name: 'Aster Vale' })).toBeVisible();
-  await expect(page.getByText('50 of 50 loaded')).toBeVisible();
+  await expect(page.getByText('120 of 120 loaded')).toBeVisible();
   await page.getByRole('textbox', { name: 'Filter by title or ID' }).fill('Lighthouse');
   const rows = page.getByRole('option');
   await expect(rows.first()).toContainText('Lighthouse');
@@ -50,8 +50,6 @@ test('a creator can be browsed, filtered and queued', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Download 2 posts/ })).toBeVisible();
   await page.getByRole('button', { name: /Download 2 posts/ }).click();
   await expect(page.getByText('Added 2 posts to the queue')).toBeVisible();
-  await page.getByRole('button', { name: 'Load 50 more' }).click();
-  await expect(page.getByText(/of 100 loaded/)).toBeVisible();
 });
 
 test('a post shows its files and text', async ({ page }) => {

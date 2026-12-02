@@ -51,6 +51,8 @@
   let hideDownloaded = $state(false);
   let busy = $state(false);
   let linked = $state<Creator[]>([]);
+  /** Invalidates in-flight page loads when the creator or search changes. */
+  let loadGen = 0;
 
   const shown = $derived(
     posts.filter((p) => {
@@ -72,6 +74,10 @@
   );
 
   async function loadCreator() {
+    const gen = ++loadGen;
+    stopAll = true;
+    loading = false;
+    loadingAll = false;
     error = null;
     view = null;
     posts = [];
@@ -83,6 +89,7 @@
     appliedQuery = initialQuery;
     try {
       view = await api.getCreator(service, creatorId);
+      if (gen !== loadGen) return;
       rememberRecent({
         url: view.creator.url,
         title: view.creator.name,
@@ -90,17 +97,17 @@
         at: Date.now(),
       });
       ontitle?.(view.creator.name);
-      await loadMore();
+      void loadAll(gen);
       // Other accounts of the same creator; quietly absent when unavailable.
       const forId = creatorId;
       void api
         .linkedAccounts(service, creatorId)
         .then((list) => {
-          if (forId === creatorId) linked = list;
+          if (forId === creatorId && gen === loadGen) linked = list;
         })
         .catch(() => {});
     } catch (e) {
-      error = describeError(e);
+      if (gen === loadGen) error = describeError(e);
     }
   }
 
@@ -109,11 +116,12 @@
     void loadCreator();
   });
 
-  async function loadMore(): Promise<boolean> {
+  async function loadMore(gen = loadGen): Promise<boolean> {
     if (loading || end) return false;
     loading = true;
     try {
       const page = await api.getCreatorPosts(service, creatorId, offset, appliedQuery);
+      if (gen !== loadGen) return false;
       const seen = new Set(posts.map((p) => p.id));
       posts = [...posts, ...page.posts.filter((p) => !seen.has(p.id))];
       downloaded = new Set([...downloaded, ...page.downloaded]);
@@ -122,30 +130,33 @@
       if (page.posts.length < PAGE) end = true;
       return true;
     } catch (e) {
-      toast(describeError(e), 'error');
+      if (gen === loadGen) toast(describeError(e), 'error');
       return false;
     } finally {
-      loading = false;
+      if (gen === loadGen) loading = false;
     }
   }
 
-  async function loadAll() {
+  async function loadAll(gen = loadGen) {
     loadingAll = true;
     stopAll = false;
-    while (!end && !stopAll) {
-      if (!(await loadMore())) break;
+    while (!end && !stopAll && gen === loadGen) {
+      if (!(await loadMore(gen))) break;
     }
-    loadingAll = false;
+    if (gen === loadGen) loadingAll = false;
   }
 
-  async function search() {
+  function search() {
+    const gen = ++loadGen;
     stopAll = true;
+    loading = false;
+    loadingAll = false;
     appliedQuery = query.trim() || null;
     posts = [];
     offset = 0;
     end = false;
     selected = new Set();
-    await loadMore();
+    void loadAll(gen);
   }
 
   function selectShown(on: boolean) {
@@ -385,8 +396,10 @@
           {t('common.stop')}
         </Button>
       {:else if !end}
-        <Button size="sm" icon="plus" {loading} onclick={loadMore}>{t('creator.loadMore')}</Button>
-        <Button size="sm" variant="ghost" icon="downloadMultiple" onclick={loadAll}>
+        <Button size="sm" icon="plus" {loading} onclick={() => void loadMore()}>
+          {t('creator.loadMore')}
+        </Button>
+        <Button size="sm" variant="ghost" icon="downloadMultiple" onclick={() => void loadAll()}>
           {t('creator.loadAll')}
         </Button>
       {:else}

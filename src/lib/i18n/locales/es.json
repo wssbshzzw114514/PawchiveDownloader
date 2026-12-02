@@ -607,7 +607,7 @@
   "help.post.title": "Descargar una publicación",
   "help.post.body": "Una publicación muestra todos sus archivos con miniatura. Haz clic para seleccionarlos, Mayús+clic para un rango, y usa las etiquetas de tipo para filtrar. Los archivos que ya tienes aparecen como Guardado.\nLa pestaña Texto muestra la descripción. Guardar el texto de la publicación la guarda junto a los archivos como content.txt.",
   "help.creator.title": "Descargar un creador",
-  "help.creator.body": "La página de un creador carga sus publicaciones de 50 en 50. Busca en el sitio, limita por fecha o filtra las publicaciones cargadas por título y tipo de archivo.\nSin nada seleccionado, Descargar todas analiza todo el creador en segundo plano y empieza a descargar mientras analiza. Selecciona publicaciones para descargar solo esas.",
+  "help.creator.body": "La página de un creador carga todas sus publicaciones automáticamente, de 50 en 50. Busca en el sitio, limita por fecha o filtra las publicaciones cargadas por título y tipo de archivo.\nSin nada seleccionado, Descargar todas analiza todo el creador en segundo plano y empieza a descargar mientras analiza. Selecciona publicaciones para descargar solo esas.",
   "help.batch.title": "Cola por lotes e importación de enlaces",
   "help.batch.body": "Lote (Ctrl+Shift+B) acepta cualquier cantidad de enlaces: pégalos, importa un archivo de texto o arrástralos a la ventana. Cada enlace de creador se convierte en una descarga de ese creador; las publicaciones del mismo creador se agrupan en una sola descarga.",
   "help.formats.title": "Archivos sueltos, ZIP y miniaturas",

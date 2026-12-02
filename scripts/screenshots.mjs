@@ -57,7 +57,7 @@ async function nav(name) {
 await shot('browse');
 
 await open('https://pawchive.pw/patreon/user/48151623');
-await page.getByText('50 of 50 loaded').waitFor();
+await page.getByText('120 of 120 loaded').waitFor();
 const rows = page.getByRole('option');
 await rows.nth(1).click();
 await rows.nth(2).click();
